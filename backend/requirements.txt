@@ -1,0 +1,12 @@
+
+fastapi
+uvicorn[standard]
+websockets
+scikit-learn
+pandas
+numpy
+pydantic
+sqlalchemy
+python-dotenv
+pytest
+httpx
