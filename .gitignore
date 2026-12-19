@@ -1,4 +1,7 @@
-
+# Suricata generated output
+sensor/test-output/
+sensor/*.pcap
+sensor/*.pcapng
 # Python
 __pycache__/
 *.py[cod]

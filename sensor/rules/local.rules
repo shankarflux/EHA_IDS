@@ -1,0 +1,1 @@
+alert tcp any any -> any any (msg:"EHA-IDS Test Signature Detected"; content:"AI_IDS_TEST"; sid:1000001; rev:1;)
