@@ -1,0 +1,52 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+*.log.*
+logs/
+sensor/eve.json
+
+# Network captures - avoid uploading large PCAP files
+*.pcap
+*.pcapng
+
+# Node.js
+node_modules/
+dist/
+npm-debug.log*
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ML model temporary files
+*.joblib
+*.pkl
+*.pickle
+
+# Database temporary files
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary files
+*.tmp
+*.swp
