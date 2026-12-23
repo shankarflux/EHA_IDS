@@ -85,3 +85,43 @@ def test_missing_ml_anomaly_flag(engine):
 def test_invalid_ml_anomaly_flag(engine):
     with pytest.raises(ValueError):
         engine.analyze(ml_result={"is_anomaly": "yes"})
+
+def test_hybrid_engine_classifies_port_scan(engine):
+    alert = {
+        "event_type": "alert",
+        "alert": {
+            "signature": "ET SCAN Potential Port Scan",
+            "signature_id": 1000002,
+            "severity": 2,
+            "category": "Attempted Information Leak"
+        }
+    }
+
+    result = engine.analyze(suricata_event=alert)
+
+    assert result["attack_type"] == "Port Scanning"
+    assert result["classification_source"] == "suricata_signature"
+    assert result["severity_level"] == "High"
+    assert result["explanation"]
+
+
+def test_hybrid_engine_classifies_ml_anomaly(engine, ml_anomaly):
+    result = engine.analyze(ml_result=ml_anomaly)
+
+    assert result["attack_type"] == "Unclassified Anomaly"
+    assert result["classification_source"] == "ml_anomaly"
+    assert result["severity_level"] == "Unknown"
+    assert result["explanation"]
+
+
+def test_hybrid_engine_preserves_combined_status(
+    engine,
+    suricata_alert,
+    ml_anomaly
+):
+    result = engine.analyze(suricata_alert, ml_anomaly)
+
+    assert result["status"] == "both_signals_detected"
+    assert result["signature_detected"] is True
+    assert result["ml_anomaly_detected"] is True
+    assert "attack_type" in result

@@ -23,6 +23,12 @@ class DetectionCreate(BaseModel):
 
     severity: Optional[int] = Field(default=None, ge=0)
     message: Optional[str] = None
+
+    attack_type: Optional[str] = None
+    classification_source: Optional[str] = None
+    severity_level: Optional[str] = None
+    explanation: Optional[str] = None
+
     anomaly_score: Optional[float] = None
 
 

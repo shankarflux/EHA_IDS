@@ -37,6 +37,14 @@ class Detection(Base):
 
     message = Column(Text, nullable=True)
 
+    attack_type = Column(String(100), nullable=True)
+
+    classification_source = Column(String(50), nullable=True)
+
+    severity_level = Column(String(20), nullable=True)
+
+    explanation = Column(Text, nullable=True)
+
     anomaly_score = Column(Float, nullable=True)
 
     created_at = Column(

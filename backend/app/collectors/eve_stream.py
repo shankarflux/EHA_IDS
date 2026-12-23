@@ -45,7 +45,13 @@ def save_correlated_detection(correlated):
 
         severity=suricata.get("severity"),
         message=hybrid["message"],
-        anomaly_score=ml.get("anomaly_score")
+        anomaly_score=ml.get("anomaly_score"),
+
+        # Threat classification details
+        attack_type=hybrid.get("attack_type"),
+        classification_source=hybrid.get("classification_source"),
+        severity_level=hybrid.get("severity_level"),
+        explanation=hybrid.get("explanation")
     )
 
     db = SessionLocal()
