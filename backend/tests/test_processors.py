@@ -166,3 +166,68 @@ def test_missing_duration():
 
     with pytest.raises(ValueError):
         extract_features(flow)
+# Test 11: Skip duplicate flow events
+def test_duplicate_flow_events(tmp_path):
+
+    import json
+    from app.processors.flow_processor import read_flow_events
+
+    event = {
+        "event_type": "flow",
+        "flow_id": 12345,
+        "timestamp": "2026-12-19T17:18:33.206783+0000",
+        "src_ip": "127.0.0.1",
+        "src_port": 5000,
+        "dest_ip": "127.0.0.1",
+        "dest_port": 9999,
+        "proto": "TCP",
+        "flow": {
+            "start": "2026-12-19T17:18:33.206783+0000",
+            "end": "2026-12-19T17:18:33.216786+0000",
+            "pkts_toserver": 5,
+            "pkts_toclient": 3,
+            "bytes_toserver": 349,
+            "bytes_toclient": 206
+        }
+    }
+
+    file_path = tmp_path / "test_eve.json"
+
+    with file_path.open("w") as file:
+        file.write(json.dumps(event) + "\n")
+        file.write(json.dumps(event) + "\n")
+
+    flows = read_flow_events(file_path)
+
+    assert len(flows) == 1
+
+
+# Test 12: Keep separate events with different timestamps
+def test_different_flow_timestamps(tmp_path):
+
+    import json
+    from app.processors.flow_processor import read_flow_events
+
+    event1 = {
+        "event_type": "flow",
+        "flow_id": 12345,
+        "timestamp": "2026-12-19T17:18:33.206783+0000",
+        "flow": {}
+    }
+
+    event2 = {
+        "event_type": "flow",
+        "flow_id": 12345,
+        "timestamp": "2026-12-19T17:19:33.206783+0000",
+        "flow": {}
+    }
+
+    file_path = tmp_path / "test_eve.json"
+
+    with file_path.open("w") as file:
+        file.write(json.dumps(event1) + "\n")
+        file.write(json.dumps(event2) + "\n")
+
+    flows = read_flow_events(file_path)
+
+    assert len(flows) == 2

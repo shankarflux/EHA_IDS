@@ -86,9 +86,10 @@ def process_flow_event(event):
 
 
 def read_flow_events(file_path):
-    """Read and process flow events from EVE JSON."""
+    """Read flow events and skip repeated event records."""
 
     processed_flows = []
+    seen_events = set()
 
     with open(file_path, "r", encoding="utf-8") as file:
 
@@ -103,24 +104,49 @@ def read_flow_events(file_path):
 
             flow_record = process_flow_event(event)
 
-            if flow_record is not None:
-                processed_flows.append(flow_record)
+            if flow_record is None:
+                continue
+
+            flow_id = event.get("flow_id")
+            timestamp = event.get("timestamp")
+            event_type = event.get("event_type")
+
+            # Deduplicate only when both identity fields are available.
+            if flow_id is not None and timestamp is not None:
+
+                event_identity = (
+                    flow_id,
+                    event_type,
+                    timestamp
+                )
+
+                if event_identity in seen_events:
+                    print(
+                        f"Duplicate flow event skipped "
+                        f"at line {line_number}"
+                    )
+                    continue
+
+                seen_events.add(event_identity)
+
+            processed_flows.append(flow_record)
 
     return processed_flows
 
-
 if __name__ == "__main__":
 
-    eve_file = Path("sensor/eve.json")
+    # Locate the project root independently of the terminal's directory.
+    project_root = Path(__file__).resolve().parents[3]
+    eve_file = project_root / "sensor" / "eve.json"
 
     if not eve_file.exists():
-        print("EVE JSON file not found.")
+        print("EVE JSON file not found:", eve_file)
 
     else:
         flows = read_flow_events(eve_file)
 
         print("\n========== EHA-IDS FLOW PROCESSOR ==========")
-        print("Total flow events:", len(flows))
+        print("Total unique flow events:", len(flows))
 
         for index, flow in enumerate(flows, start=1):
 
