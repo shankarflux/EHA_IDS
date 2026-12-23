@@ -106,3 +106,63 @@ def test_zero_duration():
 
     assert features["packets_per_second"] == 0
     assert features["bytes_per_second"] == 0
+
+
+# Test 7: Reject missing packet counters
+def test_missing_counter():
+
+    flow = {
+        "duration": 5,
+        "packets_toserver": None,
+        "packets_toclient": 3,
+        "bytes_toserver": 100,
+        "bytes_toclient": 200
+    }
+
+    with pytest.raises(ValueError):
+        extract_features(flow)
+
+
+# Test 8: Reject negative packet counts
+def test_negative_counter():
+
+    flow = {
+        "duration": 5,
+        "packets_toserver": -2,
+        "packets_toclient": 3,
+        "bytes_toserver": 100,
+        "bytes_toclient": 200
+    }
+
+    with pytest.raises(ValueError):
+        extract_features(flow)
+
+
+# Test 9: Reject invalid destination port
+def test_invalid_destination_port():
+
+    flow = {
+        "duration": 5,
+        "packets_toserver": 5,
+        "packets_toclient": 3,
+        "bytes_toserver": 100,
+        "bytes_toclient": 200,
+        "dest_port": 70000
+    }
+
+    with pytest.raises(ValueError):
+        extract_features(flow)
+
+
+# Test 10: Reject flow with missing duration
+def test_missing_duration():
+
+    flow = {
+        "packets_toserver": 5,
+        "packets_toclient": 3,
+        "bytes_toserver": 100,
+        "bytes_toclient": 200
+    }
+
+    with pytest.raises(ValueError):
+        extract_features(flow)
