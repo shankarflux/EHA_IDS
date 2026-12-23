@@ -1,6 +1,11 @@
 
 from fastapi import FastAPI
 
+from app.storage.database import Base, engine
+from app.api.detections import router as detection_router
+
+Base.metadata.create_all(bind=engine)
+
 app = FastAPI(
     title="EHA-IDS",
     description="Explainable Hybrid AI-Powered Network Intrusion Detection and Response System",
@@ -23,3 +28,6 @@ def health_check():
         "status": "healthy",
         "service": "EHA-IDS Backend"
     }
+
+
+app.include_router(detection_router)

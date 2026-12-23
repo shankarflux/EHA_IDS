@@ -53,3 +53,10 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.swp
+# ML datasets
+datasets/raw/
+datasets/processed/
+
+# Generated ML models
+backend/models/*.pkl
+sensor/test-output-current/
